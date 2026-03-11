@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Apollo Borges · AFM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet"/>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<script src="./data.js"></script>
+<style>
+/* ============================================================
+   RESET & CSS VARIABLES
+============================================================ */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; font-size: 16px; }
+
+:root {
+  --bg:          #0d0a07;
+  --bg2:         #141009;
+  --bg3:         #1b1209;
+  --surface:     #211609;
+  --surface2:    #2a1d0d;
+  --surface3:    #332510;
+  --gold:        #c8a96e;
+  --gold-light:  #e2c98a;
+  --gold-dim:    #9a7d50;
+  --gold-faint:  rgba(200,169,110,0.08);
+  --ivory:       #f0e8d8;
+  --cream:       #c4ad8e;
+  --muted:       #7a6855;
+  --white:       #ffffff;
+  --accent:      #7a2828;
+  --border:      rgba(200,169,110,0.14);
+  --border2:     rgba(200,169,110,0.07);
+
+  --font-d: 'Cormorant Garamond', Georgia, serif;
+  --font-b: 'DM Sans', system-ui, sans-serif;
+  --font-n: 'Libre Baskerville', Georgia, serif;
+  --ease:   cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+body {
+  background: var(--bg);
+  color: var(--ivory);
+  font-family: var(--font-b);
+  font-weight: 300;
+  line-height: 1.75;
+  overflow-x: hidden;
+}
+a { color: inherit; text-decoration: none; }
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--gold-dim); border-radius: 2px; }
+
+/* ============================================================
+   PROGRESS BAR
+============================================================ */
+#progress-wrap {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  z-index: 9999;
+  background: transparent;
+}
+#progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--gold-dim) 0%, var(--gold-light) 50%, var(--gold-dim) 100%);
+  transition: width 0.08s linear;
+  box-shadow: 0 0 8px rgba(226,201,138,0.5);
+}
+#progress-pct {
+  position: fixed;
+  top: 10px; right: 18px;
+  font-family: var(--font-b);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 2.5px;
+  color: var(--gold-dim);
+  z-index: 9999;
+  transition: opacity 0.3s;
+}
+
+/* ============================================================
+   NAV
+============================================================ */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 48px;
+  transition: background 0.5s, border-color 0.5s;
+  border-bottom: 1px solid transparent;
+}
+nav.scrolled {
+  background: rgba(13,10,7,0.94);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-color: var(--border2);
+}
+.nav-brand {
+  font-family: var(--font-d);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--gold-light);
+  letter-spacing: 0.5px;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.4s, transform 0.4s;
+}
+nav.scrolled .nav-brand { opacity: 1; transform: translateY(0); }
+
+.nav-links {
+  display: flex; gap: 36px; list-style: none;
+}
+.nav-links a {
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--cream);
+  position: relative;
+  transition: color 0.25s;
+}
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: -3px; left: 0;
+  width: 0; height: 1px;
+  background: var(--gold);
+  transition: width 0.3s var(--ease);
+}
+.nav-links a:hover { color: var(--gold-light); }
+.nav-links a:hover::after { width: 100%; }
+
+.nav-hamburger {
+  display: none; flex-direction: column;
+  gap: 5px; background: none;
+  border: none; cursor: pointer; padding: 6px;
+}
+.nav-hamburger span {
+  display: block; width: 22px;
+  height: 1.5px; background: var(--cream);
+  transition: all 0.3s;
+}
+.nav-hamburger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+.nav-hamburger.open span:nth-child(2) { opacity: 0; }
+.nav-hamburger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+.mobile-menu {
+  display: none;
+  position: fixed;
+  top: 64px; left: 0; right: 0;
+  background: rgba(13,10,7,0.97);
+  backdrop-filter: blur(24px);
+  border-bottom: 1px solid var(--border);
+  padding: 20px 48px 28px;
+  flex-direction: column;
+  gap: 0;
+  z-index: 999;
+  transform: translateY(-10px);
+  opacity: 0;
+  transition: transform 0.3s var(--ease), opacity 0.3s;
+  pointer-events: none;
+}
+.mobile-menu.open {
+  display: flex;
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: all;
+}
+.mobile-menu a {
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--cream);
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border2);
+  transition: color 0.2s;
+}
+.mobile-menu a:hover { color: var(--gold-light); }
+
+/* ============================================================
+   ANIMATIONS
+============================================================ */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-6px); }
+}
+@keyframes chessBoardFloat {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-10px); }
+}
+@keyframes boardFade {
+  0%   { opacity: 0.03; }
+  50%  { opacity: 0.07; }
+  100% { opacity: 0.03; }
+}
+
+/* Scroll-triggered reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity 0.8s var(--ease), transform 0.8s var(--ease);
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-left {
+  opacity: 0;
+  transform: translateX(-32px);
+  transition: opacity 0.8s var(--ease), transform 0.8s var(--ease);
+}
+.reveal-left.visible { opacity: 1; transform: translateX(0); }
+.reveal-right {
+  opacity: 0;
+  transform: translateX(32px);
+  transition: opacity 0.8s var(--ease), transform 0.8s var(--ease);
+}
+.reveal-right.visible { opacity: 1; transform: translateX(0); }
+
+.delay-1 { transition-delay: 0.1s !important; }
+.delay-2 { transition-delay: 0.2s !important; }
+.delay-3 { transition-delay: 0.3s !important; }
+.delay-4 { transition-delay: 0.4s !important; }
+.delay-5 { transition-delay: 0.5s !important; }
+.delay-6 { transition-delay: 0.6s !important; }
+
+/* ============================================================
+   SECTION UTILITY
+============================================================ */
+.section-label {
+  font-size: 10px;
+  letter-spacing: 3.5px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 12px;
+  display: flex; align-items: center; gap: 14px;
+}
+.section-label::before {
+  content: '';
+  width: 28px; height: 1px;
+  background: var(--gold);
+  flex-shrink: 0;
+}
+
+.divider {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border), transparent);
+  margin: 0;
+}
+
+/* ============================================================
+   HERO
+============================================================ */
+#hero {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-board-bg {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  opacity: 0.04;
+  animation: boardFade 8s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+.hero-board-bg .cell.dark  { background: var(--gold-dim); }
+.hero-board-bg .cell.light { background: transparent; }
+
+#hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 30% 50%, rgba(33,22,9,0) 0%, rgba(13,10,7,0.6) 80%);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.hero-left {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 120px 48px 80px 80px;
+}
+
+.hero-eyebrow {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 20px;
+  opacity: 0;
+  animation: fadeUp 0.7s var(--ease) 0.2s forwards;
+}
+.hero-eyebrow::before { content: ''; width: 28px; height: 1px; background: var(--gold); }
+.hero-eyebrow span { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); }
+
+.hero-name {
+  font-family: var(--font-d);
+  font-size: clamp(44px, 5vw, 78px);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--white);
+  letter-spacing: -1.5px;
+  margin-bottom: 20px;
+  opacity: 0;
+  animation: fadeUp 0.9s var(--ease) 0.35s forwards;
+}
+.hero-name em { font-style: italic; color: var(--gold-light); font-weight: 300; }
+
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 1px solid var(--gold-dim);
+  color: var(--gold-light);
+  font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase;
+  padding: 7px 16px; margin-bottom: 36px;
+  opacity: 0; animation: fadeUp 0.8s var(--ease) 0.5s forwards;
+  width: fit-content;
+}
+.hero-badge .chess-icon { font-size: 14px; }
+
+.hero-bio-preview {
+  font-family: var(--font-d);
+  font-size: clamp(16px, 1.3vw, 19px);
+  font-style: italic; font-weight: 300;
+  color: var(--cream); line-height: 1.65;
+  max-width: 420px; margin-bottom: 48px;
+  opacity: 0; animation: fadeUp 0.8s var(--ease) 0.65s forwards;
+}
+
+.hero-cta {
+  display: flex; gap: 16px; flex-wrap: wrap;
+  opacity: 0; animation: fadeUp 0.8s var(--ease) 0.8s forwards;
+}
+
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--gold); color: var(--bg);
+  font-family: var(--font-b); font-size: 10px; font-weight: 500;
+  letter-spacing: 2px; text-transform: uppercase;
+  padding: 14px 28px; transition: background 0.3s, transform 0.2s; cursor: pointer;
+}
+.btn-primary:hover { background: var(--gold-light); transform: translateY(-1px); }
+
+.btn-ghost {
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 1px solid var(--border); color: var(--cream);
+  font-family: var(--font-b); font-size: 10px; font-weight: 400;
+  letter-spacing: 2px; text-transform: uppercase;
+  padding: 14px 28px; transition: border-color 0.3s, color 0.3s, transform 0.2s; cursor: pointer;
+}
+.btn-ghost:hover { border-color: var(--gold-dim); color: var(--gold-light); transform: translateY(-1px); }
+
+.hero-right { position: relative; z-index: 2; overflow: hidden; }
+
+.hero-photo {
+  position: absolute; inset: 0;
+  background-size: cover; background-position: center top;
+  -webkit-user-select: none; user-select: none;
+  opacity: 0; animation: fadeIn 1.2s var(--ease) 0.4s forwards;
+}
+.hero-photo::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(to right, rgba(13,10,7,0.7) 0%, rgba(13,10,7,0) 40%, rgba(13,10,7,0) 60%, rgba(13,10,7,0.4) 100%);
+}
+.hero-photo::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(13,10,7,1) 0%, rgba(13,10,7,0) 30%);
+  z-index: 1;
+}
+
+.hero-scroll {
+  position: absolute; bottom: 32px; left: 80px;
+  display: flex; align-items: center; gap: 12px;
+  z-index: 3; opacity: 0; animation: fadeIn 1s var(--ease) 1.2s forwards;
+}
+.hero-scroll span { font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); }
+.scroll-line {
+  width: 1px; height: 40px;
+  background: linear-gradient(to bottom, transparent, var(--gold-dim));
+  animation: float 2s ease-in-out infinite;
+}
+
+.hero-stats {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  z-index: 4; background: var(--surface); border-top: 1px solid var(--border);
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  opacity: 0; animation: fadeUp 0.8s var(--ease) 1s forwards;
+}
+.hero-stat {
+  padding: 20px 32px; border-right: 1px solid var(--border);
+  position: relative; overflow: hidden; transition: background 0.3s; cursor: default;
+}
+.hero-stat:last-child { border-right: none; }
+.hero-stat:hover { background: var(--surface2); }
+.hero-stat a { display: block; }
+
+.stat-value {
+  font-family: var(--font-n); font-size: 30px; font-weight: 700;
+  color: var(--gold-light); line-height: 1; margin-bottom: 4px;
+  font-variant-numeric: lining-nums tabular-nums; letter-spacing: 0.5px;
+}
+.stat-label { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+.stat-link-icon {
+  position: absolute; top: 16px; right: 16px;
+  color: var(--muted); opacity: 0; transition: opacity 0.2s;
+}
+.hero-stat:hover .stat-link-icon { opacity: 1; }
+
+/* ============================================================
+   ABOUT SECTION
+============================================================ */
+#about {
+  padding: 120px 80px;
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 80px; align-items: start; position: relative;
+}
+
+.about-board {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 24px; align-self: center;
+}
+
+.chess-board-wrap {
+  width: 100%; max-width: 480px; position: relative;
+}
+
+.chess-board-svg {
+  width: 100%; aspect-ratio: 1; display: block; border-radius: 2px;
+}
+
+.board-header {
+  font-size: 11px; letter-spacing: 1.8px; text-transform: uppercase;
+  color: var(--gold); text-align: center;
+  transition: color 0.4s; min-height: 18px; width: 100%;
+}
+
+.board-footer {
+  display: flex; justify-content: space-between;
+  align-items: center; width: 100%; max-width: 480px;
+}
+
+.board-caption { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+.board-move-num {
+  font-family: var(--font-n); font-size: 11px;
+  color: rgba(200,169,110,0.5); letter-spacing: 0.5px;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.about-left .section-label { margin-bottom: 24px; }
+
+.about-heading {
+  font-family: var(--font-d); font-size: clamp(42px, 4vw, 60px);
+  font-weight: 700; line-height: 1.05; letter-spacing: -0.5px;
+  color: var(--white); margin-bottom: 36px;
+}
+.about-heading em { font-style: italic; color: var(--gold-light); font-weight: 300; }
+
+.about-text p {
+  font-family: var(--font-d); font-size: clamp(19px, 1.5vw, 22px);
+  font-weight: 300; color: var(--cream); line-height: 1.75;
+  margin-bottom: 20px; text-align: justify; hyphens: auto;
+}
+.about-text p:last-child { margin-bottom: 0; }
+
+.press-quote {
+  margin-top: 48px; padding: 32px 36px;
+  border-left: 2px solid var(--gold); background: var(--gold-faint); position: relative;
+}
+.press-quote::before {
+  content: '\201C'; font-family: var(--font-d); font-size: 80px;
+  color: rgba(200,169,110,0.15); position: absolute; top: -10px; left: 24px; line-height: 1;
+}
+.press-quote blockquote {
+  font-family: var(--font-d); font-size: clamp(18px, 1.5vw, 22px);
+  font-style: italic; font-weight: 300; color: var(--ivory);
+  line-height: 1.7; position: relative; z-index: 1; margin-bottom: 16px;
+}
+.press-source {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--gold-dim);
+}
+.press-source a { color: var(--gold); border-bottom: 1px solid rgba(200,169,110,0.3); transition: color 0.2s; }
+.press-source a:hover { color: var(--gold-light); }
+
+/* ============================================================
+   RATINGS SECTION
+============================================================ */
+#ratings {
+  padding: 100px 80px; background: var(--bg2);
+  border-top: 1px solid var(--border2); border-bottom: 1px solid var(--border2);
+}
+.ratings-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 64px; }
+.ratings-heading { font-family: var(--font-d); font-size: clamp(32px, 3vw, 48px); font-weight: 700; letter-spacing: -0.5px; color: var(--white); }
+.ratings-heading em { font-style: italic; color: var(--gold-light); font-weight: 300; }
+
+.ratings-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--border); }
+
+.rating-card {
+  background: var(--surface); padding: 40px 32px;
+  position: relative; overflow: hidden; transition: background 0.3s; cursor: default;
+}
+.rating-card::before {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+  transform: scaleX(0); transition: transform 0.4s var(--ease);
+}
+.rating-card:hover { background: var(--surface2); }
+.rating-card:hover::before { transform: scaleX(1); }
+.rating-card a { display: block; }
+
+.rating-fed { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; }
+.rating-icon { color: var(--muted); opacity: 0; transition: opacity 0.2s; }
+.rating-card:hover .rating-icon { opacity: 1; }
+
+.rating-number {
+  font-family: var(--font-n); font-size: clamp(42px, 3.5vw, 64px); font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums; color: var(--gold-light);
+  line-height: 1; margin-bottom: 8px; background: var(--gold-light);
+  -webkit-background-clip: text; background-clip: text; transition: all 0.3s;
+}
+.rating-card:hover .rating-number {
+  background: linear-gradient(90deg, var(--gold-dim), var(--gold-light), var(--gold-dim));
+  background-size: 200% auto; -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; animation: shimmer 1.5s linear infinite;
+}
+.rating-type { font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+
+/* ============================================================
+   TITLES / ACHIEVEMENTS
+============================================================ */
+#achievements { padding: 100px 80px; }
+.achievements-inner { display: grid; grid-template-columns: 1fr 2fr; gap: 80px; align-items: start; }
+.achievements-left .section-label { margin-bottom: 24px; }
+.achievements-heading { font-family: var(--font-d); font-size: clamp(32px, 3vw, 48px); font-weight: 700; color: var(--white); letter-spacing: -0.5px; line-height: 1.1; }
+.achievements-heading em { display: block; font-style: italic; color: var(--gold-light); font-weight: 300; }
+.achievements-sub { margin-top: 20px; font-size: 15px; color: var(--muted); line-height: 1.65; max-width: 240px; }
+
+.titles-list { display: flex; flex-direction: column; gap: 2px; }
+.title-item {
+  display: flex; align-items: center; gap: 24px; padding: 28px 32px;
+  background: var(--surface); border: 1px solid transparent;
+  transition: border-color 0.3s, background 0.3s, transform 0.3s; cursor: default;
+}
+.title-item:hover { border-color: var(--border); background: var(--surface2); transform: translateX(6px); }
+.title-chess-icon { font-size: 28px; color: var(--gold); width: 40px; text-align: center; flex-shrink: 0; transition: transform 0.3s; }
+.title-item:hover .title-chess-icon { transform: scale(1.15) rotate(-5deg); }
+.title-info { flex: 1; }
+.title-name { font-family: var(--font-d); font-size: 22px; font-weight: 600; color: var(--ivory); margin-bottom: 2px; }
+.title-date { font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+
+/* ============================================================
+   TOURNAMENTS SECTION
+============================================================ */
+#tournaments { padding: 100px 80px; background: var(--bg2); border-top: 1px solid var(--border2); }
+.tournaments-header { display: grid; grid-template-columns: 1fr 2fr; gap: 80px; margin-bottom: 64px; }
+.tournaments-heading { font-family: var(--font-d); font-size: clamp(32px, 3vw, 48px); font-weight: 700; color: var(--white); letter-spacing: -0.5px; line-height: 1.1; }
+.tournaments-heading em { display: block; font-style: italic; font-weight: 300; color: var(--gold-light); }
+.tournaments-desc { padding-top: 8px; font-size: 16px; color: var(--muted); line-height: 1.7; }
+
+.tournament-list { display: flex; flex-direction: column; gap: 0; }
+.tournament-item {
+  display: grid; grid-template-columns: 80px 1fr auto;
+  gap: 24px; align-items: start; padding: 24px 0;
+  border-bottom: 1px solid var(--border2);
+  transition: padding-left 0.3s var(--ease); position: relative;
+}
+.tournament-item:first-child { border-top: 1px solid var(--border2); }
+.tournament-item:hover { padding-left: 12px; }
+.tournament-item.is-highlight .t-name  { color: var(--gold-light); }
+.tournament-item.is-highlight .t-index { color: var(--gold); }
+
+.t-index {
+  font-family: var(--font-n); font-size: 28px; font-weight: 400;
+  font-variant-numeric: lining-nums tabular-nums; color: var(--surface3);
+  line-height: 1; padding-top: 4px; transition: color 0.3s; user-select: none;
+}
+.tournament-item:hover .t-index { color: var(--gold-dim); }
+
+.t-name { font-family: var(--font-d); font-size: clamp(17px, 1.3vw, 20px); font-weight: 600; color: var(--ivory); line-height: 1.3; margin-bottom: 6px; transition: color 0.3s; }
+.t-meta { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+.t-meta-item { display: flex; align-items: center; gap: 5px; }
+.t-results { display: flex; gap: 8px; flex-wrap: wrap; }
+.t-result { font-size: 13px; letter-spacing: 0.5px; color: var(--cream); background: var(--surface2); padding: 3px 10px; border: 1px solid transparent; transition: border-color 0.2s; }
+.tournament-item.is-highlight .t-result { border-color: rgba(200,169,110,0.2); color: var(--gold-light); }
+.t-right { text-align: right; padding-top: 4px; }
+.t-date { font-size: 12px; letter-spacing: 0.5px; color: var(--muted); white-space: nowrap; }
+
+/* ============================================================
+   GALLERY
+============================================================ */
+#gallery { padding: 100px 80px; position: relative; overflow: hidden; }
+#gallery::before {
+  content: '♔'; position: absolute; left: -20px; bottom: -40px;
+  font-size: 280px; color: rgba(200,169,110,0.025); pointer-events: none; user-select: none;
+}
+.gallery-header { margin-bottom: 48px; }
+.gallery-heading { font-family: var(--font-d); font-size: clamp(32px, 3vw, 48px); font-weight: 700; color: var(--white); letter-spacing: -0.5px; }
+.gallery-heading em { font-style: italic; font-weight: 300; color: var(--gold-light); }
+
+.gallery-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; align-items: start; }
+.g-cell { position: relative; overflow: hidden; background: var(--surface); -webkit-user-select: none; user-select: none; }
+.g-cell .g-bg { width: 100%; background-size: cover; background-position: center; transition: transform 0.6s var(--ease); -webkit-user-select: none; user-select: none; pointer-events: none; }
+.g-cell:hover .g-bg { transform: scale(1.05); }
+.g-cell.g-main .g-bg { padding-bottom: 100%; }
+.g-cell.g-sq .g-bg   { padding-bottom: 100%; }
+.g-cell.g-tall .g-bg { padding-bottom: 100%; }
+.g-caption { position: absolute; inset: 0; background: linear-gradient(to top, rgba(13,10,7,0.7) 0%, transparent 50%); opacity: 0; transition: opacity 0.4s; display: flex; align-items: flex-end; padding: 20px; }
+.g-cell:hover .g-caption { opacity: 1; }
+.g-caption span { font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--gold-dim); }
+.g-cell, .photo-cell, .hero-photo, .hero-right { -webkit-touch-callout: none; }
+
+/* ============================================================
+   DREAM SECTION
+============================================================ */
+#dream {
+  padding: 120px 80px; background: var(--bg2); border-top: 1px solid var(--border2);
+  text-align: center; position: relative; overflow: hidden;
+}
+#dream::before {
+  content: '?'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  font-family: var(--font-d); font-size: 400px; font-weight: 700;
+  color: rgba(200,169,110,0.02); pointer-events: none; user-select: none; line-height: 1;
+}
+.dream-eyebrow { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 24px; }
+.dream-eyebrow::before, .dream-eyebrow::after { content: ''; width: 28px; height: 1px; background: var(--gold); }
+.dream-text { font-family: var(--font-d); font-size: clamp(36px, 5vw, 72px); font-weight: 700; font-style: italic; color: var(--white); letter-spacing: -1px; line-height: 1.1; max-width: 700px; margin: 0 auto 40px; }
+.dream-text em { color: var(--gold-light); font-style: normal; }
+.dream-links { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.dream-link { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--border); color: var(--cream); font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; padding: 12px 22px; transition: border-color 0.3s, color 0.3s, transform 0.2s; }
+.dream-link:hover { border-color: var(--gold-dim); color: var(--gold-light); transform: translateY(-2px); }
+
+/* ============================================================
+   FOOTER
+============================================================ */
+footer { padding: 40px 80px; border-top: 1px solid var(--border2); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px; }
+.footer-brand { font-family: var(--font-d); font-size: 20px; font-weight: 600; color: var(--gold-light); }
+.footer-copy { font-size: 13px; letter-spacing: 0.5px; color: var(--muted); }
+.footer-board { display: flex; gap: 3px; }
+.footer-board .fs { width: 8px; height: 8px; }
+.footer-board .fd { background: var(--gold-dim); }
+.footer-board .fl { background: rgba(200,169,110,0.12); }
+
+/* ============================================================
+   RESPONSIVE — TABLET
+============================================================ */
+@media (max-width: 1024px) {
+  nav { padding: 0 32px; }
+  .nav-links { display: none; }
+  .nav-hamburger { display: flex; }
+  .mobile-menu { padding: 20px 32px 28px; }
+
+  #hero { grid-template-columns: 1fr; min-height: 100svh; }
+  .hero-left { padding: 100px 32px 180px; background: linear-gradient(to bottom, rgba(13,10,7,0) 0%, rgba(13,10,7,0.85) 100%); }
+  .hero-right { position: absolute; inset: 0; z-index: 1; }
+  .hero-stats { grid-template-columns: repeat(2, 1fr); }
+  .hero-scroll { left: 32px; display: none; }
+
+  #about { grid-template-columns: 1fr; padding: 80px 32px; gap: 40px; }
+  .about-board { display: flex; }
+  .chess-board-wrap { max-width: 380px; margin: 0 auto; }
+
+  #ratings { padding: 80px 32px; }
+  .ratings-grid { grid-template-columns: repeat(2, 1fr); }
+  .ratings-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+
+  #achievements { padding: 80px 32px; }
+  .achievements-inner { grid-template-columns: 1fr; gap: 40px; }
+  .achievements-sub { max-width: none; }
+
+  #tournaments { padding: 80px 32px; }
+  .tournaments-header { grid-template-columns: 1fr; gap: 16px; margin-bottom: 40px; }
+
+  #gallery { padding: 80px 32px; }
+  .gallery-grid { grid-template-columns: 1fr 1fr; }
+  .g-cell.g-main { grid-column: 1 / -1; }
+
+  #dream { padding: 80px 32px; }
+  footer { padding: 32px; }
+}
+
+/* ============================================================
+   RESPONSIVE — MOBILE
+============================================================ */
+@media (max-width: 640px) {
+  nav { padding: 0 20px; height: 56px; }
+  .mobile-menu { top: 56px; padding: 16px 20px 24px; }
+
+  .hero-left { padding: 80px 20px 160px; }
+  .hero-name { letter-spacing: -0.5px; }
+  .hero-stats { grid-template-columns: 1fr 1fr; }
+  .hero-stat { padding: 16px 20px; }
+  .stat-value { font-size: 22px; }
+
+  #about { padding: 60px 20px; }
+  .about-text p { font-size: 16px; }
+  .press-quote { padding: 24px 20px; }
+
+  #ratings { padding: 60px 20px; }
+  .ratings-grid { grid-template-columns: 1fr; gap: 1px; }
+  .rating-card { padding: 28px 20px; }
+
+  #achievements { padding: 60px 20px; }
+  .title-item { padding: 20px; gap: 16px; }
+
+  #tournaments { padding: 60px 20px; }
+  .tournament-item { grid-template-columns: 48px 1fr; }
+  .t-right { display: none; }
+  .t-index { font-size: 26px; }
+
+  #gallery { padding: 60px 20px; }
+  .gallery-grid { grid-template-columns: 1fr; }
+  .g-cell.g-main { grid-column: 1; }
+
+  #dream { padding: 60px 20px; }
+  footer { padding: 24px 20px; flex-direction: column; align-items: flex-start; }
+}
+
+/* ============================================================
+   BACK TO TOP
+============================================================ */
+#back-to-top {
+  position: fixed;
+  bottom: 36px; right: 36px;
+  z-index: 900;
+  width: 44px; height: 44px;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(12px) scale(0.9);
+  transition: opacity 0.35s var(--ease), transform 0.35s var(--ease), background 0.2s, border-color 0.2s;
+  pointer-events: none;
+}
+#back-to-top.visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+#back-to-top:hover {
+  background: var(--gold-faint);
+  border-color: var(--gold-dim);
+}
+#back-to-top svg {
+  width: 16px; height: 16px;
+  stroke: var(--gold); stroke-width: 2;
+  fill: none; stroke-linecap: round; stroke-linejoin: round;
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== PROGRESS BAR ==================== -->
+<div id="progress-wrap"><div id="progress-bar"></div></div>
+<div id="progress-pct">0%</div>
+
+<!-- ==================== NAV ==================== -->
+<nav id="main-nav">
+  <span class="nav-brand">Apollo Borges</span>
+  <ul class="nav-links">
+    <li><a href="#about">Sobre</a></li>
+    <li><a href="#ratings">Ratings</a></li>
+    <li><a href="#achievements">Títulos</a></li>
+    <li><a href="#gallery">Galeria</a></li>
+    <li><a href="#tournaments">Torneios</a></li>
+  </ul>
+  <button class="nav-hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="mobile-menu" id="mobile-menu">
+  <a href="#about" class="mobile-link">Sobre</a>
+  <a href="#ratings" class="mobile-link">Ratings</a>
+  <a href="#achievements" class="mobile-link">Títulos</a>
+  <a href="#gallery" class="mobile-link">Galeria</a>
+  <a href="#tournaments" class="mobile-link">Torneios</a>
+</div>
+
+<!-- ==================== HERO ==================== -->
+<section id="hero">
+  <div class="hero-board-bg" id="board-bg"></div>
+  <div class="hero-left">
+    <div class="hero-eyebrow"><span id="hero-nationality"></span></div>
+    <h1 class="hero-name" id="hero-name"></h1>
+    <div class="hero-badge">
+      <span class="chess-icon">♛</span>
+      <span id="hero-title"></span>
+    </div>
+    <p class="hero-bio-preview">
+      "…em um jogo no qual não há espaço para a sorte, apenas para a qualidade das decisões tomadas."
+    </p>
+    <div class="hero-cta">
+      <a href="#about" class="btn-primary">
+        <i data-lucide="user" style="width:14px;height:14px"></i>
+        Conheça minha história
+      </a>
+      <a href="#tournaments" class="btn-ghost">
+        <i data-lucide="trophy" style="width:14px;height:14px"></i>
+        Ver torneios
+      </a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-photo" id="hero-photo" oncontextmenu="return false;"></div>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    <span>Scroll</span>
+  </div>
+  <div class="hero-stats" id="hero-stats"></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ==================== ABOUT ==================== -->
+<section id="about">
+  <div class="about-left">
+    <div class="section-label reveal">Sobre mim</div>
+    <h2 class="about-heading reveal delay-1">
+      Enxadrista.<br><em>Pensador.</em>
+    </h2>
+    <div class="about-text reveal delay-2" id="about-text"></div>
+    <div class="press-quote reveal delay-3" id="press-block"></div>
+  </div>
+
+  <div class="about-board reveal-right">
+    <div class="board-header" id="board-info-text">Henrique Peixoto vs Apollo Borges · Chess.com · 2026</div>
+    <div class="chess-board-wrap">
+      <svg class="chess-board-svg" id="chess-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+    <div class="board-footer">
+      <span class="board-caption">♟ Cada movimento conta</span>
+      <span class="board-move-num" id="board-move-text"></span>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ==================== RATINGS ==================== -->
+<section id="ratings">
+  <div class="ratings-header">
+    <div>
+      <div class="section-label reveal">Ratings</div>
+      <h2 class="ratings-heading reveal delay-1">Força <em>comprovada.</em></h2>
+    </div>
+    <p class="ratings-desc reveal delay-2" style="max-width:380px;font-size:16px;color:var(--muted);line-height:1.7;padding-top:8px;">
+      Ratings oficiais em múltiplas plataformas e federações. O rating Rápido FIDE é o principal indicador de nível em torneios presenciais.
+    </p>
+  </div>
+  <div class="ratings-grid reveal delay-2" id="ratings-grid"></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ==================== ACHIEVEMENTS ==================== -->
+<section id="achievements">
+  <div class="achievements-inner">
+    <div class="achievements-left">
+      <div class="section-label reveal">Conquistas</div>
+      <h2 class="achievements-heading reveal delay-1">Títulos &<br><em>Medalhas.</em></h2>
+      <p class="achievements-sub reveal delay-2">
+        Conquistas formais registradas pelas federações e organizações nacionais de xadrez.
+      </p>
+    </div>
+    <div class="achievements-right">
+      <div class="titles-list reveal delay-1" id="titles-list"></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ==================== GALLERY ==================== -->
+<section id="gallery">
+  <div class="gallery-header">
+    <div class="section-label reveal">Galeria</div>
+    <h2 class="gallery-heading reveal delay-1">O enxadrista <em>em cena.</em></h2>
+  </div>
+  <div class="gallery-grid reveal delay-2" id="gallery-grid" oncontextmenu="return false;"></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ==================== TOURNAMENTS ==================== -->
+<section id="tournaments">
+  <div class="tournaments-header">
+    <div>
+      <div class="section-label reveal">Histórico</div>
+      <h2 class="tournaments-heading reveal delay-1">Torneios<br><em>disputados.</em></h2>
+    </div>
+    <p class="tournaments-desc reveal delay-2">
+      Competições oficiais de 2023 a 2025, incluindo etapas estaduais, regionais e nacionais dos principais campeonatos estudantis do Brasil.
+    </p>
+  </div>
+  <div class="tournament-list reveal" id="tournament-list"></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ==================== DREAM ==================== -->
+<section id="dream">
+  <div class="dream-eyebrow reveal">Próximo objetivo</div>
+  <h2 class="dream-text reveal delay-1">Quem sabe um dia…<br><em>Mestre Nacional?</em></h2>
+  <div class="dream-links reveal delay-2" id="dream-links"></div>
+</section>
+
+<!-- ==================== FOOTER ==================== -->
+<footer>
+  <span class="footer-brand">Apollo Borges</span>
+  <span class="footer-copy">Arena FIDE Master · Paraíba, Brasil</span>
+  <div class="footer-board" id="footer-board"></div>
+</footer>
+
+<!-- ==================== BACK TO TOP ==================== -->
+<button id="back-to-top" aria-label="Voltar ao topo">
+  <svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"></polyline></svg>
+</button>
+
+<!-- ==================== SCRIPTS ==================== -->
+<script>
+/* ===================== BUILD DOM FROM DATA ===================== */
+
+document.getElementById('hero-nationality').textContent = APOLLO.nationality;
+document.getElementById('hero-title').textContent       = APOLLO.title;
+document.getElementById('hero-name').textContent        = APOLLO.name;
+
+// Hero photo
+const heroPhoto = document.getElementById('hero-photo');
+const isMobile  = window.matchMedia('(max-width: 1024px)').matches;
+heroPhoto.style.backgroundImage = `url("${isMobile ? './images/apollo_mobile.jpeg' : APOLLO.images.main}")`;
+window.matchMedia('(max-width: 1024px)').addEventListener('change', e => {
+  heroPhoto.style.backgroundImage = `url("${e.matches ? './images/apollo_mobile.jpeg' : APOLLO.images.main}")`;
+});
+
+// Hero stats
+const statsEl = document.getElementById('hero-stats');
+APOLLO.federations.forEach(f => {
+  const div = document.createElement('div');
+  div.className = 'hero-stat';
+  div.innerHTML = f.link
+    ? `<a href="${f.link}" target="_blank" rel="noopener">
+         <div class="stat-value">${f.rating}</div>
+         <div class="stat-label">${f.name} · Rápido</div>
+         <i data-lucide="external-link" class="stat-link-icon" style="width:12px;height:12px"></i>
+       </a>`
+    : `<div class="stat-value">${f.rating}</div>
+       <div class="stat-label">${f.name} · Rápido</div>`;
+  statsEl.appendChild(div);
+});
+
+// Hero board bg
+const boardBg = document.getElementById('board-bg');
+for (let r = 0; r < 8; r++)
+  for (let c = 0; c < 8; c++) {
+    const cell = document.createElement('div');
+    cell.className = 'cell ' + ((r + c) % 2 === 0 ? 'dark' : 'light');
+    boardBg.appendChild(cell);
+  }
+
+// About text
+const aboutText = document.getElementById('about-text');
+APOLLO.bio.forEach(p => {
+  const el = document.createElement('p');
+  el.textContent = p;
+  aboutText.appendChild(el);
+});
+
+// Press quote
+document.getElementById('press-block').innerHTML = `
+  <blockquote>"${APOLLO.press.quote}"</blockquote>
+  <p class="press-source">
+    <i data-lucide="newspaper" style="width:12px;height:12px"></i>
+    <a href="${APOLLO.press.link}" target="_blank" rel="noopener">${APOLLO.press.source}</a>
+  </p>
+`;
+
+/* ═══════════════════════════════════════════════════════════════
+   CHESS BOARD — LIVE GAME ANIMATION
+
+   CORREÇÕES APLICADAS:
+   1. GLYPHS: peças BRANCAS agora usam os símbolos de contorno (♔♕♖♗♘♙)
+              e peças PRETAS usam os sólidos (♚♛♜♝♞♟).
+              Isso corrige a dama: branca em d1 (casa clara) e preta
+              em d8 (casa escura), como exige o xadrez.
+
+   2. LABELS: buildBoardSVG(flipped) reconstrói letras e números a cada
+              início de jogo, espelhando as coordenadas conforme o lado
+              que está embaixo — as letras nunca ficam "erradas" após o flip.
+═══════════════════════════════════════════════════════════════ */
+(function ChessBoardPlayer() {
+  const svg = document.getElementById('chess-svg');
+  if (!svg) return;
+
+  const SQ    = 52;
+  const BOARD = SQ * 8;
+  svg.setAttribute('viewBox', `0 0 ${BOARD} ${BOARD}`);
+  svg.setAttribute('width', '100%');
+  svg.style.animation = 'chessBoardFloat 4s ease-in-out infinite';
+
+  const GLYPHS = {
+  wK:'♚', wQ:'♛', wR:'♜', wB:'♝', wN:'♞', wP:'♟',
+  bK:'♔', bQ:'♕', bR:'♖', bB:'♗', bN:'♘', bP:'♙'
+};
+  const WHITE_SET = new Set(['bK','bQ','bR','bB','bN','bP']);
+
+  // ── Partidas ─────────────────────────────────────────────────
+  const GAME1_MOVES = [
+    'Nf3','Nf6','c4','c5','g3','g6','Bg2','Bg7','O-O','O-O',
+    'd3','d5','Nbd2','Nc6','Rb1','d4','a3','a5','Re1','h6',
+    'Nf1','e5','e3','Re8','exd4','exd4','Bd2','Bg4','b4',
+    'axb4','axb4','cxb4','Bxb4','Nxb4','Rxb4','Qc7','Rxe8+','Nxe8',
+    'Qb3','Nd6','h3','Be6','Qb1','Ra3','N1d2','Qa5','Rb3','Ra1',
+    'Kh2','Rxb1','Rxb1','Bf5','Rb3','g5','g4','Bg6'
+  ];
+  const GAME1_META = { white:'Henrique Peixoto', black:'Apollo Borges', event:'Chess.com · 2026' };
+
+  const GAME2_MOVES = [
+    'Nf3','Nf6','g3','b6','Bg2','Bb7','O-O','c5','c4','g6',
+    'Nc3','Bg7','Re1','O-O','d4','cxd4','Nxd4','Bxg2','Kxg2','Nc6',
+    'Nxc6','dxc6','e4','Qc7','Bf4','e5','Be3','Rfd8','Qe2','h5',
+    'h3','a6','b4','Kh7','a4','Bh6','a5','Bxe3','Qxe3','Rd4',
+    'Qe2','b5','cxb5','cxb5','Rac1','Qd6','Nd5','Nxd5','exd5','f6',
+    'Rc5','Rxd5','Rec1','Rxc5','Rxc5','Re8','Qc2','Re6','Kh2','Qd4',
+    'Rc7+','Kh6','Qc1+','g5','Qc2','e4','Rb7','Qe5','Qc8','Re8','Qd7'
+  ];
+  const GAME2_META = { white:'Apollo Borges', black:'Ribeye McIntyre', event:'Chess.com · 2025' };
+
+  // ── Posição inicial ───────────────────────────────────────
+  function startPos() {
+    const b    = Array.from({length:8}, () => Array(8).fill(null));
+    const back = ['R','N','B','Q','K','B','N','R'];
+    for (let f = 0; f < 8; f++) {
+      b[0][f] = 'b' + back[f];
+      b[1][f] = 'bP';
+      b[6][f] = 'wP';
+      b[7][f] = 'w' + back[f];
+    }
+    return b;
+  }
+
+  // ── Refs SVG ──────────────────────────────────────────────
+  let squareEls = [], pieceEls = {}, highlightEls = [];
+  let infoEl, moveEl;
+
+  function rc2xy(r, c, flipped = false) {
+    if (flipped) { r = 7 - r; c = 7 - c; }
+    return [c * SQ, r * SQ];
+  }
+
+  // ── CORREÇÃO 2: buildBoardSVG recebe `flipped` e gera labels corretos ──
+  function buildBoardSVG(flipped) {
+    svg.innerHTML = '';
+
+    // Casas
+    const sqGroup = document.createElementNS('http://www.w3.org/2000/svg','g');
+    squareEls = [];
+    for (let r = 0; r < 8; r++) {
+      squareEls[r] = [];
+      for (let c = 0; c < 8; c++) {
+        const rect = document.createElementNS('http://www.w3.org/2000/svg','rect');
+        rect.setAttribute('x', c * SQ); rect.setAttribute('y', r * SQ);
+        rect.setAttribute('width', SQ); rect.setAttribute('height', SQ);
+        rect.setAttribute('fill', (r + c) % 2 === 1 ? '#3a2510' : '#1e1608');
+        squareEls[r][c] = rect;
+        sqGroup.appendChild(rect);
+      }
+    }
+    svg.appendChild(sqGroup);
+
+    // Highlights
+    const hlGroup = document.createElementNS('http://www.w3.org/2000/svg','g');
+    highlightEls  = [];
+    for (let i = 0; i < 2; i++) {
+      const r = document.createElementNS('http://www.w3.org/2000/svg','rect');
+      r.setAttribute('width', SQ); r.setAttribute('height', SQ);
+      r.setAttribute('fill','rgba(200,169,110,0.22)'); r.setAttribute('opacity','0');
+      hlGroup.appendChild(r); highlightEls.push(r);
+    }
+    svg.appendChild(hlGroup);
+
+    // Grupo de peças
+    const pcGroup = document.createElementNS('http://www.w3.org/2000/svg','g');
+    pcGroup.id = 'pc-group';
+    svg.appendChild(pcGroup);
+
+    // Labels — espelhados conforme `flipped`
+    const lblGroup = document.createElementNS('http://www.w3.org/2000/svg','g');
+    const fileChars = flipped ? ['h','g','f','e','d','c','b','a'] : ['a','b','c','d','e','f','g','h'];
+    const rankNums  = flipped ? [1,2,3,4,5,6,7,8]               : [8,7,6,5,4,3,2,1];
+
+    fileChars.forEach((l, i) => {
+      const t = document.createElementNS('http://www.w3.org/2000/svg','text');
+      t.setAttribute('x', i * SQ + SQ - 5); t.setAttribute('y', BOARD - 3);
+      t.setAttribute('text-anchor','middle');
+      t.setAttribute('fill','rgba(200,169,110,0.3)');
+      t.setAttribute('font-size','8'); t.setAttribute('font-family','DM Sans,sans-serif');
+      t.textContent = l; lblGroup.appendChild(t);
+    });
+    rankNums.forEach((n, i) => {
+      const t = document.createElementNS('http://www.w3.org/2000/svg','text');
+      t.setAttribute('x', 3); t.setAttribute('y', i * SQ + 11);
+      t.setAttribute('fill','rgba(200,169,110,0.3)');
+      t.setAttribute('font-size','8'); t.setAttribute('font-family','DM Sans,sans-serif');
+      t.textContent = n; lblGroup.appendChild(t);
+    });
+    svg.appendChild(lblGroup);
+
+    // Borda
+    const border = document.createElementNS('http://www.w3.org/2000/svg','rect');
+    border.setAttribute('x',0); border.setAttribute('y',0);
+    border.setAttribute('width',BOARD); border.setAttribute('height',BOARD);
+    border.setAttribute('fill','none'); border.setAttribute('stroke','rgba(200,169,110,0.2)');
+    border.setAttribute('stroke-width','1.5');
+    svg.appendChild(border);
+
+    infoEl = document.getElementById('board-info-text');
+    moveEl = document.getElementById('board-move-text');
+  }
+
+  // ── Renderiza peças ───────────────────────────────────────
+  function renderBoard(board, flipped = false) {
+    const pcGroup = svg.querySelector('#pc-group');
+    pcGroup.innerHTML = '';
+    pieceEls = {};
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        const piece = board[r][c];
+        if (!piece) continue;
+        const [x, y] = rc2xy(r, c, flipped);
+        const t = document.createElementNS('http://www.w3.org/2000/svg','text');
+        t.setAttribute('x', x + SQ / 2); t.setAttribute('y', y + SQ * 0.77);
+        t.setAttribute('text-anchor','middle'); t.setAttribute('font-size', String(SQ * 0.72));
+        const isW = WHITE_SET.has(piece);
+        t.setAttribute('fill', 'rgba(210,175,100,0.97)');
+        t.style.filter = isW
+          ? 'drop-shadow(0 0px 1px rgba(255,220,120,0.25))'
+          : 'drop-shadow(0 1px 3px rgba(0,0,0,0.95))';
+        t.setAttribute('pointer-events','none');
+        t.textContent = GLYPHS[piece] || '?';
+        pcGroup.appendChild(t);
+        pieceEls[`${r},${c}`] = t;
+      }
+    }
+  }
+
+  // ── Highlight ─────────────────────────────────────────────
+  function highlightMove(from, to, flipped = false) {
+    [[from,0],[to,1]].forEach(([sq, i]) => {
+      if (!sq) { highlightEls[i].setAttribute('opacity','0'); return; }
+      const [x, y] = rc2xy(sq[0], sq[1], flipped);
+      highlightEls[i].setAttribute('x', x); highlightEls[i].setAttribute('y', y);
+      highlightEls[i].setAttribute('opacity','1');
+    });
+  }
+
+  // ── Animação de peça ──────────────────────────────────────
+  function animatePieceMove(board, fromR, fromC, toR, toC, flipped, duration, cb) {
+    const pcGroup = svg.querySelector('#pc-group');
+    const piece   = board[fromR][fromC];
+    if (!piece) { cb && cb(); return; }
+
+    const [fx, fy] = rc2xy(fromR, fromC, flipped);
+    const [tx, ty] = rc2xy(toR,   toC,   flipped);
+
+    const key   = `${fromR},${fromC}`;
+    const keyTo = `${toR},${toC}`;
+    if (pieceEls[key])   pieceEls[key].remove();
+    if (pieceEls[keyTo]) pieceEls[keyTo].remove();
+
+    const t = document.createElementNS('http://www.w3.org/2000/svg','text');
+    t.setAttribute('x', fx + SQ / 2); t.setAttribute('y', fy + SQ * 0.77);
+    t.setAttribute('text-anchor','middle'); t.setAttribute('font-size', String(SQ * 0.72));
+    const isW = WHITE_SET.has(piece);
+    t.setAttribute('fill', 'rgba(210,175,100,0.97)');
+    t.style.filter = isW
+      ? 'drop-shadow(0 1px 3px rgba(0,0,0,0.95))'
+      : 'drop-shadow(0 0px 1px rgba(255,220,120,0.3))';
+    t.setAttribute('pointer-events','none');
+    t.textContent = GLYPHS[piece] || '?';
+    pcGroup.appendChild(t);
+
+    const anim = t.animate([
+      { transform: `translate(0px,0px)` },
+      { transform: `translate(${tx-fx}px,${ty-fy}px)` }
+    ], { duration, easing:'cubic-bezier(0.4,0,0.2,1)', fill:'forwards' });
+
+    anim.onfinish = () => { t.remove(); cb && cb(); };
+  }
+
+  // ── Aplicador SAN ─────────────────────────────────────────
+  function applyMove(board, san, whiteToMove) {
+    const b    = board.map(r => [...r]);
+    const side = whiteToMove ? 'w' : 'b';
+
+    if (san === 'O-O' || san === 'O-O-O') {
+      const rank = whiteToMove ? 7 : 0;
+      if (san === 'O-O') {
+        b[rank][6]=side+'K'; b[rank][5]=side+'R'; b[rank][4]=null; b[rank][7]=null;
+        return {board:b, fromR:rank, fromC:4, toR:rank, toC:6};
+      } else {
+        b[rank][2]=side+'K'; b[rank][3]=side+'R'; b[rank][4]=null; b[rank][0]=null;
+        return {board:b, fromR:rank, fromC:4, toR:rank, toC:2};
+      }
+    }
+
+    let s = san.replace(/[+#!?x]/g,'');
+    let promo = null;
+    if (s.includes('=')) { promo = s.split('=')[1]; s = s.split('=')[0]; }
+    const isCapture = san.includes('x');
+    const files     = 'abcdefgh';
+    const toFile    = files.indexOf(s[s.length-2]);
+    const toRank    = 8 - parseInt(s[s.length-1]);
+
+    let ptype = 'P';
+    if (/^[KQRBN]/.test(s)) ptype = s[0];
+
+    let rest = (ptype === 'P' ? s : s.slice(1)).slice(0,-2);
+    let disambFile = -1, disambRank = -1;
+    if (rest.length === 1) {
+      if (/[a-h]/.test(rest)) disambFile = files.indexOf(rest);
+      else disambRank = 8 - parseInt(rest);
+    } else if (rest.length === 2) {
+      disambFile = files.indexOf(rest[0]);
+      disambRank = 8 - parseInt(rest[1]);
+    }
+
+    let fromR = -1, fromC = -1;
+    outer: for (let r = 0; r < 8; r++)
+      for (let c = 0; c < 8; c++) {
+        const p = b[r][c];
+        if (!p || !p.startsWith(side) || p[1] !== ptype) continue;
+        if (disambFile >= 0 && c !== disambFile) continue;
+        if (disambRank >= 0 && r !== disambRank) continue;
+        if (canReach(b, r, c, toRank, toFile, ptype, side, isCapture)) { fromR=r; fromC=c; break outer; }
+      }
+    if (fromR < 0) return null;
+
+    if (ptype === 'P' && isCapture && !b[toRank][toFile]) {
+      b[whiteToMove ? toRank+1 : toRank-1][toFile] = null;
+    }
+    b[toRank][toFile]  = promo ? side+promo : b[fromR][fromC];
+    b[fromR][fromC]    = null;
+    return {board:b, fromR, fromC, toR:toRank, toC:toFile};
+  }
+
+  function canReach(b, r, c, tr, tc, pt, side, isCapture) {
+    const target = b[tr][tc];
+    if (target && target.startsWith(side)) return false;
+    const dr = tr-r, dc = tc-c;
+    if (pt==='P') {
+      const dir = side==='w' ? -1 : 1;
+      if (!isCapture) {
+        if (dc!==0) return false;
+        if (dr===dir && !b[tr][tc]) return true;
+        if (dr===2*dir && r===(side==='w'?6:1) && !b[r+dir][c] && !b[tr][tc]) return true;
+      } else { return dr===dir && Math.abs(dc)===1; }
+      return false;
+    }
+    if (pt==='N') return (Math.abs(dr)===2&&Math.abs(dc)===1)||(Math.abs(dr)===1&&Math.abs(dc)===2);
+    if (pt==='K') return Math.abs(dr)<=1&&Math.abs(dc)<=1;
+    if (pt==='R') { if (dr!==0&&dc!==0) return false; return pathClear(b,r,c,tr,tc); }
+    if (pt==='B') { if (Math.abs(dr)!==Math.abs(dc)) return false; return pathClear(b,r,c,tr,tc); }
+    if (pt==='Q') { if (dr!==0&&dc!==0&&Math.abs(dr)!==Math.abs(dc)) return false; return pathClear(b,r,c,tr,tc); }
+    return false;
+  }
+
+  function pathClear(b, r, c, tr, tc) {
+    const sr=Math.sign(tr-r), sc=Math.sign(tc-c);
+    let cr=r+sr, cc=c+sc;
+    while (cr!==tr||cc!==tc) { if (b[cr][cc]) return false; cr+=sr; cc+=sc; }
+    return true;
+  }
+
+  // ── Flip ──────────────────────────────────────────────────
+  function flipBoard(cb) {
+    svg.style.transition = 'transform 0.7s cubic-bezier(0.4,0,0.2,1)';
+    svg.style.transform  = 'rotateY(90deg) scale(0.85)';
+    setTimeout(() => {
+      svg.style.transition = 'transform 0.7s cubic-bezier(0.4,0,0.2,1)';
+      svg.style.transform  = 'rotateY(0deg) scale(1)';
+      cb && cb();
+    }, 700);
+  }
+
+  // ── Runner ────────────────────────────────────────────────
+  let currentGame = 1;
+  let boardState, moveIndex, flipped, gameMoves, gameMeta;
+  let moveTimer = null;
+
+  const MOVE_DELAY = 900;
+  const MOVE_ANIM  = 420;
+
+  function startGame(gameNum) {
+    currentGame = gameNum;
+    if (gameNum === 1) {
+      gameMoves = GAME1_MOVES; gameMeta = GAME1_META;
+      flipped   = true;   // Apollo joga de Pretas → pretas embaixo
+    } else {
+      gameMoves = GAME2_MOVES; gameMeta = GAME2_META;
+      flipped   = false;  // Apollo joga de Brancas → brancas embaixo
+    }
+    boardState = startPos();
+    moveIndex  = 0;
+    // Reconstrói o SVG com labels corretos para esta perspectiva
+    buildBoardSVG(flipped);
+    renderBoard(boardState, flipped);
+    clearHighlights();
+    infoEl.textContent = `${gameMeta.white} vs ${gameMeta.black} · ${gameMeta.event}`;
+    moveEl.textContent  = '';
+    scheduleNext();
+  }
+
+  function clearHighlights() { highlightEls.forEach(h => h.setAttribute('opacity','0')); }
+  function scheduleNext() { if (moveTimer) clearTimeout(moveTimer); moveTimer = setTimeout(playNextMove, MOVE_DELAY); }
+
+  function playNextMove() {
+    if (moveIndex >= gameMoves.length) {
+      infoEl.textContent = currentGame===1 ? `${gameMeta.black} vence!` : `${gameMeta.white} vence!`;
+      infoEl.style.color = 'rgba(240,200,80,0.95)';
+      moveTimer = setTimeout(() => {
+        infoEl.style.color = '';
+        flipBoard(() => startGame(currentGame === 1 ? 2 : 1));
+      }, 3200);
+      return;
+    }
+
+    const san     = gameMoves[moveIndex];
+    const isWhite = (moveIndex % 2 === 0);
+    const result  = applyMove(boardState, san, isWhite);
+
+    if (!result) { moveIndex++; scheduleNext(); return; }
+
+    const {fromR, fromC, toR, toC} = result;
+    const moveNum = Math.floor(moveIndex / 2) + 1;
+    moveEl.textContent = `${moveNum}${isWhite ? '.' : '...'} ${san}`;
+
+    highlightMove([fromR,fromC],[toR,toC],flipped);
+    animatePieceMove(boardState, fromR, fromC, toR, toC, flipped, MOVE_ANIM, () => {
+      boardState = result.board;
+      renderBoard(boardState, flipped);
+      highlightMove([fromR,fromC],[toR,toC],flipped);
+      moveIndex++;
+      scheduleNext();
+    });
+  }
+
+  const aboutSection = document.getElementById('about');
+  const startObs = new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting) { startObs.disconnect(); setTimeout(() => startGame(1), 600); }
+  }, {threshold:0.3});
+  startObs.observe(aboutSection || document.body);
+})();
+
+// Ratings grid
+const ratingsGrid = document.getElementById('ratings-grid');
+APOLLO.federations.forEach(f => {
+  const card = document.createElement('div');
+  card.className = 'rating-card';
+  const label = f.name === 'Chess.com' ? 'Rating Rápido' : 'Rating Rápido Oficial';
+  card.innerHTML = f.link
+    ? `<a href="${f.link}" target="_blank" rel="noopener">
+         <div class="rating-fed">${f.name} <i data-lucide="external-link" class="rating-icon" style="width:12px;height:12px"></i></div>
+         <div class="rating-number">${f.rating}</div>
+         <div class="rating-type">${label}</div>
+       </a>`
+    : `<div class="rating-fed">${f.name}</div>
+       <div class="rating-number">${f.rating}</div>
+       <div class="rating-type">${label}</div>`;
+  ratingsGrid.appendChild(card);
+});
+
+// Titles list
+const titlesList = document.getElementById('titles-list');
+APOLLO.titles.forEach(t => {
+  const item = document.createElement('div');
+  item.className = 'title-item';
+  item.innerHTML = `
+    <span class="title-chess-icon">${t.icon}</span>
+    <div class="title-info">
+      <div class="title-name">${t.label}</div>
+      <div class="title-date">${t.date}</div>
+    </div>
+    <i data-lucide="check-circle" style="width:16px;height:16px;color:var(--gold-dim);flex-shrink:0"></i>
+  `;
+  titlesList.appendChild(item);
+});
+
+// Tournament list
+const tournamentList = document.getElementById('tournament-list');
+APOLLO.tournaments.forEach((t, i) => {
+  const item = document.createElement('div');
+  item.className = `tournament-item reveal ${t.highlight ? 'is-highlight' : ''}`;
+  item.style.transitionDelay = `${(i % 5) * 0.07}s`;
+  item.innerHTML = `
+    <div class="t-index">${String(i+1).padStart(2,'0')}</div>
+    <div class="t-body">
+      <div class="t-name">${t.name}</div>
+      <div class="t-meta">
+        <span class="t-meta-item">
+          <i data-lucide="map-pin" style="width:11px;height:11px"></i>${t.location}
+        </span>
+      </div>
+      <div class="t-results">${t.results.map(r=>`<span class="t-result">${r}</span>`).join('')}</div>
+    </div>
+    <div class="t-right"><div class="t-date">${t.date}</div></div>
+  `;
+  tournamentList.appendChild(item);
+});
+
+// Gallery grid
+const galleryGrid  = document.getElementById('gallery-grid');
+const galleryItems = [
+  { src: APOLLO.images.angle, cls: 'g-cell g-main', caption: 'Concentração total' },
+  { src: APOLLO.images.left,  cls: 'g-cell g-sq',   caption: 'O lance decisivo' },
+  { src: APOLLO.images.right, cls: 'g-cell g-sq',   caption: 'Estudo & Tabuleiro' },
+];
+galleryItems.forEach(g => {
+  const cell = document.createElement('div');
+  cell.className = g.cls; cell.oncontextmenu = () => false;
+  const bg = document.createElement('div');
+  bg.className = 'g-bg'; bg.style.backgroundImage = `url("${g.src}")`;
+  const caption = document.createElement('div');
+  caption.className = 'g-caption'; caption.innerHTML = `<span>${g.caption}</span>`;
+  cell.appendChild(bg); cell.appendChild(caption);
+  galleryGrid.appendChild(cell);
+});
+
+// Dream links
+const dreamLinks = document.getElementById('dream-links');
+[
+  { label:'Chess.com',    url: APOLLO.links.chesscom },
+  { label:'FIDE Profile', url: APOLLO.links.fide },
+  { label:'CBX Profile',  url: APOLLO.links.cbx },
+].forEach(l => {
+  const a = document.createElement('a');
+  a.className = 'dream-link'; a.href = l.url; a.target = '_blank'; a.rel = 'noopener';
+  a.innerHTML = `<i data-lucide="external-link" style="width:13px;height:13px"></i>${l.label}`;
+  dreamLinks.appendChild(a);
+});
+
+// Footer board
+const footerBoard = document.getElementById('footer-board');
+for (let i = 0; i < 6; i++) {
+  const sq = document.createElement('div');
+  sq.className = 'fs ' + (i % 2 === 0 ? 'fd' : 'fl');
+  footerBoard.appendChild(sq);
+}
+
+/* ===================== LUCIDE ICONS ===================== */
+lucide.createIcons();
+
+/* ===================== NAV SCROLL ===================== */
+const mainNav = document.getElementById('main-nav');
+window.addEventListener('scroll', () => {
+  mainNav.classList.toggle('scrolled', window.scrollY > 60);
+}, { passive: true });
+
+/* ===================== HAMBURGER ===================== */
+const hamburger  = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobile-menu');
+hamburger.addEventListener('click', () => {
+  hamburger.classList.toggle('open');
+  mobileMenu.classList.toggle('open');
+});
+document.querySelectorAll('.mobile-link').forEach(link => {
+  link.addEventListener('click', () => {
+    hamburger.classList.remove('open');
+    mobileMenu.classList.remove('open');
+  });
+});
+
+/* ===================== PROGRESS BAR ===================== */
+const progressBar = document.getElementById('progress-bar');
+const progressPct = document.getElementById('progress-pct');
+function updateProgress() {
+  const pct = document.documentElement.scrollHeight - window.innerHeight > 0
+    ? Math.round((window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100) : 0;
+  progressBar.style.width   = pct + '%';
+  progressPct.textContent   = pct + '%';
+  progressPct.style.opacity = pct > 2 ? '1' : '0';
+}
+window.addEventListener('scroll', updateProgress, { passive: true });
+
+/* ===================== SCROLL REVEAL ===================== */
+const revealEls = document.querySelectorAll('.reveal, .reveal-left, .reveal-right');
+const observer  = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+revealEls.forEach(el => observer.observe(el));
+
+/* ===================== BLOCK CONTEXT MENU ON PHOTOS ===================== */
+document.querySelectorAll('.photo-cell, .g-cell, .hero-photo, .hero-right').forEach(el => {
+  el.addEventListener('contextmenu', e => e.preventDefault());
+});
+
+/* ===================== SMOOTH ANCHOR OFFSET ===================== */
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) {
+      e.preventDefault();
+      window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - 80, behavior: 'smooth' });
+    }
+  });
+});
+
+/* ===================== BACK TO TOP — CORRIGIDO =====================
+   Estava dentro de <script src="..."> onde o conteúdo inline é ignorado.
+   Movido para cá, no bloco de scripts principal.
+=================================================================== */
+const bttBtn = document.getElementById('back-to-top');
+window.addEventListener('scroll', () => {
+  bttBtn.classList.toggle('visible', window.scrollY > 600);
+}, { passive: true });
+bttBtn.addEventListener('click', () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+</script>
+
+</body>
+</html>
