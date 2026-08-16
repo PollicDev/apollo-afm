@@ -1,11 +1,11 @@
 const APOLLO = {
   name: "Apollo Borges",
   title: "Arena FIDE Master",
-  age: 17,
+  age: 18,
   nationality: "Enxadrista Brasileiro",
 
   bio: [
-    "Sou Apollo, tenho 17 anos, sou Mestre FIDE Arena, e possuo profunda dedicação ao estudo e à prática do xadrez, tanto em ambientes online quanto presenciais. Sou registrado nas federações FIDE, CBX e FPBX. Além do xadrez, também tenho grande interesse por programação e por jogos em geral, áreas que complementam minha forma de pensar e aprender.",
+    "Sou Apollo, tenho 18 anos, sou Mestre FIDE Arena, e possuo profunda dedicação ao estudo e à prática do xadrez, tanto em ambientes online quanto presenciais. Sou registrado nas federações FIDE, CBX e FPBX. Além do xadrez, também tenho grande interesse por programação e por jogos em geral, áreas que complementam minha forma de pensar e aprender.",
     "Compreendo o xadrez como uma atividade que transcende o simples ato de mover peças. Cada indivíduo atribui ao jogo um significado próprio — seja arte, disciplina, estilo de vida, passatempo ou profissão. Essa diversidade torna o processo de aprendizagem singular, especialmente em um jogo no qual não há espaço para a sorte, apenas para a qualidade das decisões tomadas.",
     "Acredito que a verdadeira força de um enxadrista não se mede apenas pelo número de vitórias, mas pela capacidade de persistir após as derrotas, mantendo-se disposto a evoluir e a aprender continuamente com cada experiência."
   ],
@@ -115,7 +115,7 @@ const APOLLO = {
   links: {
     fide:     "https://ratings.fide.com/profile/44772343",
     cbx:      "https://www.cbx.org.br/jogador/84674",
-    chesscom: "https://www.chess.com/member/afm_apolloborges",
+    chesscom: "https://www.chess.com/member/afm_apollobm",
     foa:      "https://worldchess.com/profile/1004590"
   }
 };
